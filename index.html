@@ -1,1 +1,962 @@
-<!doctype html><title>mina</title><h1>hi</h1>
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+<meta name="theme-color" content="#0d0d10">
+<meta name="description" content="محرر ومشغّل أكواد بالعربي على الموبايل.">
+<title>مينا كود — اكتب وشغّل كودك</title>
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'><rect width='32' height='32' rx='7' fill='%230d0d10'/><text x='16' y='23' font-size='18' text-anchor='middle' fill='%23d9b451' font-family='monospace'>&lt;/&gt;</text></svg>">
+<style>*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;padding:0;height:100%;overflow:hidden}
+body{
+  background:#0d0d10;color:#f0e7d5;
+  font-family:"Cairo","Noto Kufi Arabic","Segoe UI",system-ui,-apple-system,sans-serif;
+  direction:rtl;display:flex;flex-direction:column;
+  font-size:14px;
+}
+:root{--gold:#d9b451;--gold2:#f0d183;--panel:#16161a;--panel2:#1d1d22;--line:#2b2b33;--red:#ff5a5a;--green:#57d18b}
+/* ---------- top bar ---------- */
+header{
+  background:linear-gradient(180deg,#17171c,#101014);
+  border-bottom:1px solid #2a2a31;padding:6px 10px;flex:0 0 auto;
+  display:flex;flex-direction:column;gap:6px;
+}
+.row{display:flex;align-items:center;gap:8px}
+.logo{font-weight:700;color:var(--gold2);font-size:15px;letter-spacing:.3px;white-space:nowrap}
+.logo span{color:#8a7a4a;font-weight:400;font-size:11px}
+select,button,input{font-family:inherit;font-size:13px}
+select{
+  background:#1b1b21;color:#f0e7d5;border:1px solid #3a3a44;border-radius:8px;
+  padding:6px 8px;flex:1 1 auto;min-width:0;max-width:100%;
+}
+button{
+  background:#1b1b21;color:#f0e7d5;border:1px solid #3a3a44;border-radius:8px;
+  padding:7px 10px;cursor:pointer;white-space:nowrap;
+}
+button:active{transform:scale(.97)}
+button.gold{background:linear-gradient(180deg,#e2c063,#c39d3d);color:#1a1408;border-color:#e8cd7d;font-weight:700}
+button.ghost{background:transparent}
+button:disabled{opacity:.5}
+#runBtn{flex:0 0 auto;padding:8px 14px;font-size:14px}
+/* ---------- editor ---------- */
+#editorWrap{flex:1 1 auto;min-height:0;position:relative;background:#0f0f13}
+.CodeMirror{height:100%;font-family:"JetBrains Mono","Fira Code",Consolas,Menlo,monospace;font-size:13.5px;line-height:1.55;direction:ltr;text-align:left;background:#0f0f13;color:#e8e0cf}
+.CodeMirror-gutters{background:#141419;border-left:1px solid #24242c;border-right:none}
+.CodeMirror-linenumber{color:#5d5d6b}
+.CodeMirror-cursor{border-right:2px solid var(--gold);border-left:none}
+.cm-s-default .cm-keyword{color:#e08fc0}
+.cm-s-default .cm-string{color:#9ed67a}
+.cm-s-default .cm-number{color:#e6c07b}
+.cm-s-default .cm-comment{color:#6d7a6a;font-style:italic}
+.cm-s-default .cm-def{color:#7fc7ff}
+.cm-s-default .cm-variable-2{color:#e8e0cf}
+.cm-s-default .cm-tag{color:#e08fc0}
+.cm-s-default .cm-attribute{color:#e6c07b}
+.cm-s-default .cm-property{color:#7fc7ff}
+.cm-s-default .cm-operator{color:#c9c9d4}
+.cm-s-default .cm-builtin{color:#7fc7ff}
+.cm-s-default .cm-atom{color:#e6c07b}
+.cm-s-default .cm-meta{color:#9ed67a}
+.errline{background:rgba(255,90,90,.16) !important}
+.errgutter{color:var(--red);font-weight:700}
+/* ---------- output ---------- */
+#outWrap{flex:0 0 34%;min-height:110px;display:flex;flex-direction:column;border-top:2px solid var(--gold);background:#101014}
+#outHead{display:flex;align-items:center;gap:8px;padding:5px 10px;background:#15151a;border-bottom:1px solid #24242c;flex:0 0 auto}
+#outHead b{color:var(--gold2);font-size:12.5px;font-weight:700}
+#outHead .sp{flex:1}
+#outHead button{padding:4px 9px;font-size:12px;border-radius:7px}
+#outBody{flex:1 1 auto;overflow:auto;padding:8px 10px;font-family:"JetBrains Mono",Consolas,Menlo,monospace;font-size:13px;line-height:1.5;direction:ltr;text-align:left;white-space:pre-wrap;word-break:break-word}
+#outBody .lbl{direction:rtl;text-align:right;font-family:inherit}
+.ok{color:var(--green)}.bad{color:var(--red)}.dim{color:#8b8b98}.warn{color:#f0c060}
+#frame{width:100%;height:100%;border:0;background:#fff;display:none}
+/* ---------- files drawer ---------- */
+#drawer{position:fixed;inset:0;background:rgba(0,0,0,.65);display:none;z-index:50}
+#drawer.on{display:block}
+#sheet{position:absolute;inset-inline-end:0;top:0;bottom:0;width:min(340px,86vw);background:#14141a;border-inline-start:1px solid #2b2b33;display:flex;flex-direction:column}
+#sheet h3{margin:0;padding:12px 14px;font-size:14px;color:var(--gold2);border-bottom:1px solid #24242c;display:flex;align-items:center;gap:8px}
+#sheet h3 .sp{flex:1}
+#fileList{flex:1 1 auto;overflow:auto;padding:6px}
+.fitem{display:flex;align-items:center;gap:8px;padding:9px 10px;border-radius:9px;margin-bottom:5px;background:#1a1a20;border:1px solid #24242c}
+.fitem.act{border-color:var(--gold);background:#201d14}
+.fitem .nm{flex:1 1 auto;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.fitem .lg{font-size:10px;color:#8a7a4a;background:#12121a;border:1px solid #2b2b33;border-radius:5px;padding:1px 5px}
+.fitem .del{color:#c98080;background:transparent;border:none;font-size:15px;padding:2px 4px}
+#sheetFoot{padding:10px;border-top:1px solid #24242c;display:flex;gap:8px}
+#toast{position:fixed;bottom:14px;left:50%;transform:translateX(-50%);background:#20201a;border:1px solid var(--gold);color:#f6ecd2;padding:8px 14px;border-radius:20px;font-size:12.5px;opacity:0;pointer-events:none;transition:opacity .25s;z-index:80;max-width:90vw;text-align:center}
+#toast.on{opacity:1}
+.busy{display:inline-block;width:11px;height:11px;border:2px solid #6b5b2a;border-top-color:var(--gold2);border-radius:50%;animation:sp .7s linear infinite;vertical-align:-1px}
+@keyframes sp{to{transform:rotate(360deg)}}
+.hint{color:#8b8b98;font-size:11.5px;padding:0 10px 4px;direction:rtl;text-align:right}
+/* ---------- views / tabs ---------- */
+.view{flex:1 1 auto;min-height:0;display:none;flex-direction:column}
+#editorView{display:flex}
+.tabs{display:flex;gap:6px}
+.tab{background:transparent;border:1px solid #3a3a44;color:#b9b0a0;padding:5px 10px;border-radius:8px;font-size:12.5px}
+.tab.on{background:#201d14;border-color:var(--gold);color:var(--gold2);font-weight:700}
+.bar{padding:6px 10px 2px;background:#101014}
+/* ---------- books ---------- */
+.booksTop{display:flex;align-items:center;gap:8px;padding:10px;border-bottom:1px solid #24242c;flex:0 0 auto}
+#bookSearch{flex:1 1 auto;min-width:0;background:#1b1b21;border:1px solid #3a3a44;border-radius:9px;padding:8px 10px;color:#f0e7d5;font-family:inherit;font-size:13px}
+.bcount{font-size:11.5px;color:#8a7a4a;white-space:nowrap}
+.booksList{flex:1 1 auto;overflow:auto;padding:10px 10px 30px}
+.bsec{color:var(--gold2);font-weight:700;font-size:13px;margin:14px 2px 8px;padding-bottom:5px;border-bottom:1px solid #2b2b33}
+.bsec:first-child{margin-top:2px}
+.bcard{background:linear-gradient(180deg,#1a1a20,#15151a);border:1px solid #2b2b33;border-radius:12px;padding:10px 12px;margin-bottom:8px}
+.bhead{display:flex;align-items:center;gap:8px}
+.bnum{background:#201d14;border:1px solid var(--gold);color:var(--gold2);border-radius:7px;font-size:11px;padding:1px 7px;font-weight:700;flex:0 0 auto}
+.btitle{font-weight:700;font-size:14px;color:#f6ecd2}
+.bmeta{color:#c9a94e;font-size:11.5px;margin-top:4px}
+.bcov{color:#b9b0a0;font-size:12.5px;line-height:1.6;margin-top:5px}
+.blink{display:inline-block;margin-top:8px;background:linear-gradient(180deg,#e2c063,#c39d3d);color:#1a1408;text-decoration:none;font-weight:700;font-size:12.5px;padding:6px 12px;border-radius:8px}
+</style>
+</head>
+<body>
+<header>
+  <div class="row">
+    <div class="logo">مينا كود <span>· اكتب وشغّل كودك</span></div>
+    <div style="flex:1"></div>
+    <button id="filesBtn">📁 ملفاتي</button>
+  </div>
+</header>
+
+<div id="editorView" class="view">
+  <div class="row bar">
+    <select id="langSel" aria-label="اللغة"></select>
+    <button id="newBtn">＋ جديد</button>
+    <button id="dlBtn" title="تنزيل الملف">⬇</button>
+    <button id="runBtn" class="gold">▶ تشغيل</button>
+  </div>
+  <div id="editorWrap" dir="ltr"><textarea id="code"></textarea></div>
+  <div id="outWrap">
+    <div id="outHead">
+      <b id="outTitle">النتيجة</b>
+      <span class="sp"></span>
+      <button id="clearOut">مسح</button>
+    </div>
+    <div id="outPane" dir="ltr">
+      <div id="outBody"></div>
+      <iframe id="frame"></iframe>
+    </div>
+  </div>
+</div>
+
+<div id="drawer">
+  <div id="sheet">
+    <h3>ملفاتي <span class="sp"></span><button id="closeDrawer" class="ghost">✕</button></h3>
+    <div id="fileList"></div>
+    <div class="hint" id="hintTxt"></div>
+    <div id="sheetFoot"><button onclick="newFile()" style="flex:1" class="gold">＋ ملف جديد</button></div>
+  </div>
+</div>
+<div id="toast"></div>
+
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/codemirror@5.65.16/lib/codemirror.css">
+<script src="https://cdn.jsdelivr.net/npm/codemirror@5.65.16/lib/codemirror.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/codemirror@5.65.16/addon/mode/simple.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/codemirror@5.65.16/mode/xml/xml.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/codemirror@5.65.16/mode/javascript/javascript.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/codemirror@5.65.16/mode/css/css.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/codemirror@5.65.16/mode/htmlmixed/htmlmixed.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/codemirror@5.65.16/mode/clike/clike.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/codemirror@5.65.16/mode/python/python.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/codemirror@5.65.16/mode/lua/lua.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/codemirror@5.65.16/mode/sql/sql.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/codemirror@5.65.16/mode/yaml/yaml.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/codemirror@5.65.16/mode/go/go.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/codemirror@5.65.16/mode/rust/rust.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/codemirror@5.65.16/mode/swift/swift.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/codemirror@5.65.16/mode/dart/dart.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/codemirror@5.65.16/mode/r/r.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/codemirror@5.65.16/mode/shell/shell.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/codemirror@5.65.16/mode/php/php.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/codemirror@5.65.16/mode/ruby/ruby.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/codemirror@5.65.16/mode/octave/octave.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/codemirror@5.65.16/mode/gas/gas.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/skulpt@1.2.0/dist/skulpt.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/skulpt@1.2.0/dist/skulpt-stdlib.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/fengari-web@0.1.4/dist/fengari-web.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/js-yaml@4.1.0/dist/js-yaml.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/sql.js@1.10.3/dist/sql-wasm.js"></script>
+<script>
+if (typeof CodeMirror === 'undefined') {
+  window.CodeMirror = { fromTextArea: function (ta) {
+    ta.style.cssText = 'display:block;width:100%;height:100%;background:#0f0f13;color:#e8e0cf;font:13.5px/1.55 monospace;border:0;padding:10px;outline:none;resize:none';
+    var g = function () { return ta.value.split('\n'); };
+    return {
+      setValue: function (v) { ta.value = v; },
+      getValue: function () { return ta.value; },
+      lineCount: function () { return g().length; },
+      getLine: function (i) { return g()[i] || ''; },
+      lineInfo: function () { return { bgClass: '' }; },
+      setGutterMarker: function () {}, addLineClass: function () {}, removeLineClass: function () {},
+      scrollIntoView: function () {}, refresh: function () {},
+      setOption: function () {}, getOption: function () { return 4; },
+      on: function (ev, fn) { ta.addEventListener(ev === 'change' ? 'input' : ev, fn); }
+    };
+  } };
+}
+</script>
+<script>
+/* ===== مينا كود - الجزء 1: اللغات والقوالب ===== */
+var J0 = 'https://ce.judge0.com';
+
+var LANGS = [
+  { id:'html', name:'HTML', ext:'html', mode:'htmlmixed', run:'html', off:true,
+    tpl:'<!DOCTYPE html>\n<html lang="ar" dir="rtl">\n<head>\n  <meta charset="utf-8">\n  <title>صفحتي</title>\n</head>\n<body>\n  <h1>أهلاً يا مينا</h1>\n  <p>دي أول صفحة ليك.</p>\n</body>\n</html>\n' },
+  { id:'css', name:'CSS', ext:'css', mode:'css', run:'css', off:true,
+    tpl:'body{\n  background:#101014;\n  color:#f0e7d5;\n  font-family:sans-serif;\n  padding:20px;\n}\nh1{ color:#d9b451; }\n.box{\n  background:#1d1d22;\n  border:2px solid #d9b451;\n  border-radius:12px;\n  padding:14px;\n  margin-top:12px;\n}\n' },
+  { id:'js', name:'JavaScript', ext:'js', mode:'javascript', run:'js', off:true,
+    tpl:'let name = "مينا";\nconsole.log("أهلاً " + name);\n\nfor (let i = 1; i <= 5; i++) {\n  console.log(i + " × 3 = " + i * 3);\n}\n' },
+  { id:'python', name:'Python', ext:'py', mode:'python', run:'python', off:true,
+    tpl:'name = "مينا"\nprint("أهلاً", name)\n\nfor i in range(1, 6):\n    print(i, "x 3 =", i * 3)\n' },
+  { id:'lua', name:'Lua', ext:'lua', mode:'lua', run:'lua', off:true,
+    tpl:'local name = "مينا"\nprint("أهلاً " .. name)\n\nfor i = 1, 5 do\n  print(i .. " x 3 = " .. i * 3)\nend\n' },
+  { id:'sql', name:'SQL', ext:'sql', mode:'sql', run:'sql', off:true,
+    tpl:'CREATE TABLE students (id INT, name TEXT, grade INT);\nINSERT INTO students VALUES (1, "مينا", 95);\nINSERT INTO students VALUES (2, "سارة", 88);\nSELECT * FROM students;\nSELECT name, grade * 2 AS doubled FROM students;\n' },
+  { id:'json', name:'JSON', ext:'json', mode:'javascript', run:'json', off:true,
+    tpl:'{\n  "name": "مينا",\n  "age": 26,\n  "skills": ["HTML", "Python"]\n}\n' },
+  { id:'xml', name:'XML', ext:'xml', mode:'xml', run:'xml', off:true,
+    tpl:'<?xml version="1.0" encoding="UTF-8"?>\n<students>\n  <student id="1">\n    <name>مينا</name>\n    <grade>95</grade>\n  </student>\n</students>\n' },
+  { id:'yaml', name:'YAML', ext:'yaml', mode:'yaml', run:'yaml', off:true,
+    tpl:'name: مينا\nage: 26\nskills:\n  - HTML\n  - Python\naddress:\n  city: Cairo\n' },
+  { id:'ts', name:'TypeScript', ext:'ts', mode:'javascript', run:'remote', j0:101,
+    tpl:'const name: string = "مينا";\nconsole.log("أهلاً " + name);\n\nlet nums: number[] = [1, 2, 3];\nconsole.log(nums.map(n => n * 2));\n' },
+  { id:'java', name:'Java', ext:'java', mode:'text/x-java', run:'remote', j0:91,
+    tpl:'public class Main {\n  public static void main(String[] args) {\n    System.out.println("أهلاً يا مينا");\n    for (int i = 1; i <= 5; i++) {\n      System.out.println(i + " x 3 = " + (i * 3));\n    }\n  }\n}\n' },
+  { id:'cpp', name:'C++', ext:'cpp', mode:'text/x-c++src', run:'remote', j0:105,
+    tpl:'#include <iostream>\nusing namespace std;\n\nint main() {\n  cout << "أهلاً يا مينا" << endl;\n  for (int i = 1; i <= 5; i++) {\n    cout << i << " x 3 = " << i * 3 << endl;\n  }\n  return 0;\n}\n' },
+  { id:'c', name:'C', ext:'c', mode:'text/x-csrc', run:'remote', j0:103,
+    tpl:'#include <stdio.h>\n\nint main(void) {\n  printf("أهلاً يا مينا\\n");\n  for (int i = 1; i <= 5; i++) {\n    printf("%d x 3 = %d\\n", i, i * 3);\n  }\n  return 0;\n}\n' },
+  { id:'csharp', name:'C#', ext:'cs', mode:'text/x-csharp', run:'remote', j0:51,
+    tpl:'using System;\n\nclass Program {\n  static void Main() {\n    Console.WriteLine("أهلاً يا مينا");\n    for (int i = 1; i <= 5; i++) {\n      Console.WriteLine(i + " x 3 = " + (i * 3));\n    }\n  }\n}\n' },
+  { id:'go', name:'Go', ext:'go', mode:'go', run:'remote', j0:107,
+    tpl:'package main\n\nimport "fmt"\n\nfunc main() {\n\tfmt.Println("أهلاً يا مينا")\n\tfor i := 1; i <= 5; i++ {\n\t\tfmt.Println(i, "x 3 =", i*3)\n\t}\n}\n' },
+  { id:'php', name:'PHP', ext:'php', mode:'application/x-httpd-php', run:'remote', j0:98,
+    tpl:'<?php\necho "أهلاً يا مينا\\n";\nfor ($i = 1; $i <= 5; $i++) {\n  echo $i . " x 3 = " . ($i * 3) . "\\n";\n}\n' },
+  { id:'ruby', name:'Ruby', ext:'rb', mode:'ruby', run:'remote', j0:72,
+    tpl:'name = "مينا"\nputs "أهلاً #{name}"\n\n(1..5).each do |i|\n  puts "#{i} x 3 = #{i * 3}"\nend\n' },
+  { id:'rust', name:'Rust', ext:'rs', mode:'rust', run:'remote', j0:108,
+    tpl:'fn main() {\n    println!("أهلاً يا مينا");\n    for i in 1..=5 {\n        println!("{} x 3 = {}", i, i * 3);\n    }\n}\n' },
+  { id:'kotlin', name:'Kotlin', ext:'kt', mode:'text/x-kotlin', run:'remote', j0:111,
+    tpl:'fun main() {\n    println("أهلاً يا مينا")\n    for (i in 1..5) {\n        println("$i x 3 = ${i * 3}")\n    }\n}\n' },
+  { id:'swift', name:'Swift', ext:'swift', mode:'swift', run:'remote', j0:83,
+    tpl:'print("أهلاً يا مينا")\nfor i in 1...5 {\n    print("\\(i) x 3 = \\(i * 3)")\n}\n' },
+  { id:'dart', name:'Dart', ext:'dart', mode:'dart', run:'remote', j0:90,
+    tpl:'void main() {\n  print("أهلاً يا مينا");\n  for (var i = 1; i <= 5; i++) {\n    print("$i x 3 = ${i * 3}");\n  }\n}\n' },
+  { id:'r', name:'R', ext:'r', mode:'r', run:'remote', j0:99,
+    tpl:'name <- "مينا"\ncat("أهلاً", name, "\\n")\nfor (i in 1:5) {\n  cat(i, "x 3 =", i * 3, "\\n")\n}\n' },
+  { id:'matlab', name:'MATLAB / Octave', ext:'m', mode:'octave', run:'remote', j0:66,
+    tpl:'x = 1:5;\ndisp("أهلاً يا مينا");\nfor i = x\n  fprintf("%d x 3 = %d\\n", i, i * 3);\nend\n' },
+  { id:'bash', name:'Bash', ext:'sh', mode:'shell', run:'remote', j0:46,
+    tpl:'echo "أهلاً يا مينا"\nfor i in 1 2 3 4 5\ndo\n  echo "$i x 3 = $((i * 3))"\ndone\n' },
+  { id:'asm', name:'Assembly (x86-64)', ext:'asm', mode:'gas', run:'remote', j0:45,
+    tpl:'; مثال من كتاب Assembly بتاعك\nsection .data\n    msg db "Hello Mina", 10\n    len equ $ - msg\n\nsection .text\n    global _start\n_start:\n    mov rax, 1          ; sys_write\n    mov rdi, 1          ; stdout\n    mov rsi, msg\n    mov rdx, len\n    syscall\n\n    mov rax, 60         ; sys_exit\n    xor rdi, rdi\n    syscall\n' },
+  { id:'scala', name:'Scala', ext:'scala', mode:'text/x-scala', run:'remote', j0:112,
+    tpl:'object Main extends App {\n  println("أهلاً يا مينا")\n  for (i <- 1 to 5) {\n    println(s"$i x 3 = ${i * 3}")\n  }\n}\n' }
+];
+
+var LANG_BY_ID = {};
+for (var i = 0; i < LANGS.length; i++) LANG_BY_ID[LANGS[i].id] = LANGS[i];
+
+</script>
+<script>
+/* ===== مينا كود - الجزء 2: الملفات والواجهة ===== */
+var LS_FILES = 'minacode.files.v1';
+var LS_CUR = 'minacode.current.v1';
+var files = [];
+var curId = null;
+var cm = null;
+var running = false;
+
+function $(id) { return document.getElementById(id); }
+
+function loadStore() {
+  try { files = JSON.parse(localStorage.getItem(LS_FILES) || '[]'); } catch (e) { files = []; }
+  if (!Array.isArray(files)) files = [];
+  if (!files.length) {
+    files = [{ id: uid(), name: 'ملف 1', lang: 'python', code: LANG_BY_ID.python.tpl, at: Date.now() }];
+  }
+  curId = localStorage.getItem(LS_CUR) || files[0].id;
+  if (!byId(curId)) curId = files[0].id;
+}
+function saveStore() {
+  try {
+    localStorage.setItem(LS_FILES, JSON.stringify(files));
+    localStorage.setItem(LS_CUR, curId);
+  } catch (e) { toast('مساحة التخزين اتملّت'); }
+}
+function uid() { return 'f' + Date.now().toString(36) + Math.random().toString(36).slice(2, 6); }
+function byId(id) { for (var i = 0; i < files.length; i++) if (files[i].id === id) return files[i]; return null; }
+function cur() { return byId(curId); }
+
+function toast(msg) {
+  var t = $('toast'); t.textContent = msg; t.classList.add('on');
+  clearTimeout(toast._t); toast._t = setTimeout(function () { t.classList.remove('on'); }, 2200);
+}
+
+/* ---------- output ---------- */
+function outClear() {
+  var b = $('outBody'); b.innerHTML = ''; b.style.display = 'block'; $('frame').style.display = 'none';
+}
+function outWrite(text, cls) {
+  var b = $('outBody'); b.style.display = 'block'; $('frame').style.display = 'none';
+  var s = document.createElement('span');
+  if (cls) s.className = cls;
+  s.textContent = text;
+  if (/^[⚠✓]/.test(text)) {
+    s.setAttribute('dir', 'rtl');
+    s.style.textAlign = 'right';
+    s.style.fontFamily = 'inherit';
+    s.style.display = 'block';
+  }
+  b.appendChild(s);
+  b.scrollTop = b.scrollHeight;
+}
+function outLine(text, cls) { outWrite(text + '\n', cls); }
+function showFrame(html) {
+  outClear();
+  var f = $('frame');
+  f.style.display = 'block';
+  $('outBody').style.display = 'none';
+  f.srcdoc = html;
+}
+function outHeadState(txt, busy) {
+  $('outTitle').innerHTML = txt + (busy ? ' <span class="busy"></span>' : '');
+}
+
+/* ---------- error marker ---------- */
+function clearErr() {
+  if (!cm) return;
+  for (var i = 0; i < cm.lineCount(); i++) {
+    cm.removeLineClass(i, 'background', 'errline');
+    cm.setGutterMarker(i, 'CodeMirror-linenumbers', null);
+  }
+}
+function markError(line, msg) {
+  if (!cm || !line || line < 1) return;
+  line = Math.min(line, cm.lineCount());
+  clearErr();
+  var mk = document.createElement('div');
+  mk.className = 'errgutter'; mk.textContent = '●'; mk.title = msg || '';
+  cm.setGutterMarker(line - 1, 'CodeMirror-linenumbers', mk);
+  cm.addLineClass(line - 1, 'background', 'errline');
+  var h = cm.getLineHandle(line - 1);
+  cm.scrollIntoView({ line: line - 1, ch: 0 }, 120);
+  if (msg) outLine('⚠ عند السطر ' + line, 'bad');
+}
+
+/* ---------- files UI ---------- */
+function renderList() {
+  var box = $('fileList'); box.innerHTML = '';
+  files.sort(function (a, b) { return (b.at || 0) - (a.at || 0); });
+  files.forEach(function (f) {
+    var d = document.createElement('div');
+    d.className = 'fitem' + (f.id === curId ? ' act' : '');
+    var nm = document.createElement('div');
+    nm.className = 'nm'; nm.textContent = f.name + '.' + LANG_BY_ID[f.lang].ext;
+    var lg = document.createElement('span');
+    lg.className = 'lg'; lg.textContent = LANG_BY_ID[f.lang].name;
+    var ren = document.createElement('button');
+    ren.className = 'del'; ren.textContent = '✎'; ren.title = 'تغيير الاسم';
+    ren.onclick = function (ev) { ev.stopPropagation(); renameFile(f); };
+    var del = document.createElement('button');
+    del.className = 'del'; del.textContent = '✕'; del.title = 'حذف';
+    del.onclick = function (ev) { ev.stopPropagation(); delFile(f); };
+    d.appendChild(nm); d.appendChild(lg); d.appendChild(ren); d.appendChild(del);
+    d.onclick = function () { openFile(f.id); };
+    box.appendChild(d);
+  });
+  if (!files.length) box.innerHTML = '<div class="hint">مفيش ملفات. اضغط "ملف جديد".</div>';
+}
+
+function openFile(id) {
+  curId = id; saveStore();
+  var f = cur();
+  $('langSel').value = f.lang;
+  if (cm) cm.setValue(f.code || '');
+  clearErr();
+  outHeadState('النتيجة', false);
+  outLine('جاهز. اضغط ▶ تشغيل.', 'dim');
+  renderList(); closeDrawer(); saveStore();
+}
+
+function newFile() {
+  var name = prompt('اسم الملف الجديد:', 'ملف ' + (files.length + 1));
+  if (name === null) return;
+  name = (name || '').trim() || ('ملف ' + (files.length + 1));
+  var lang = $('langSel').value || 'python';
+  var f = { id: uid(), name: name, lang: lang, code: LANG_BY_ID[lang].tpl, at: Date.now() };
+  files.push(f); curId = f.id; saveStore();
+  openFile(f.id);
+  toast('اتعمل ملف جديد: ' + name);
+}
+
+function renameFile(f) {
+  var name = prompt('الاسم الجديد:', f.name);
+  if (name === null) return;
+  name = (name || '').trim(); if (!name) return;
+  f.name = name; f.at = Date.now(); saveStore(); renderList();
+}
+
+function delFile(f) {
+  if (!confirm('تحذف "' + f.name + '"؟')) return;
+  files = files.filter(function (x) { return x.id !== f.id; });
+  if (!files.length) files = [{ id: uid(), name: 'ملف 1', lang: 'python', code: LANG_BY_ID.python.tpl, at: Date.now() }];
+  if (!byId(curId)) curId = files[0].id;
+  saveStore(); openFile(curId); toast('اتحذف');
+}
+
+function downloadCur() {
+  var f = cur();
+  var blob = new Blob([f.code || ''], { type: 'text/plain;charset=utf-8' });
+  var a = document.createElement('a');
+  a.href = URL.createObjectURL(blob);
+  a.download = f.name + '.' + LANG_BY_ID[f.lang].ext;
+  document.body.appendChild(a); a.click();
+  setTimeout(function () { URL.revokeObjectURL(a.href); a.remove(); }, 1500);
+  toast('اتنزّل على الجهاز');
+}
+
+function openDrawer() { renderList(); $('drawer').classList.add('on'); }
+function closeDrawer() { $('drawer').classList.remove('on'); }
+
+function changeLang() {
+  var f = cur(); var lang = $('langSel').value;
+  var oldTpl = LANG_BY_ID[f.lang].tpl;
+  var isEmpty = !(f.code || '').trim() || (f.code || '') === oldTpl;
+  f.lang = lang;
+  if (isEmpty) { f.code = LANG_BY_ID[lang].tpl; cm.setValue(f.code); }
+  cm.setOption('mode', LANG_BY_ID[lang].mode);
+  f.at = Date.now(); saveStore(); renderList();
+  clearErr(); outHeadState('النتيجة', false);
+}
+
+function buildLangSelect() {
+  var sel = $('langSel'); sel.innerHTML = '';
+  var g1 = document.createElement('optgroup'); g1.label = 'بتشتغل من غير نت';
+  var g2 = document.createElement('optgroup'); g2.label = 'محتاجة نت (تشغيل أونلاين)';
+  LANGS.forEach(function (L) {
+    var o = document.createElement('option'); o.value = L.id;
+    o.textContent = L.name + (L.off ? '' : ' (نت)');
+    (L.off ? g1 : g2).appendChild(o);
+  });
+  sel.appendChild(g1); sel.appendChild(g2);
+}
+
+</script>
+<script>
+/* ===== مينا كود - الجزء 3: التشغيل المحلي ===== */
+var msgHandler = null;
+function listenOnce(fn) { msgHandler = fn; }
+
+window.addEventListener('message', function (ev) {
+  if (!msgHandler) return;
+  var d = ev.data;
+  if (typeof d === 'string') { try { d = JSON.parse(d); } catch (e) { return; } }
+  if (d && d.__mina) msgHandler(d);
+});
+
+/* ---------- HTML ---------- */
+function runHtml(code) {
+  showFrame(code);
+  outHeadState('النتيجة: معاينة الصفحة', false);
+  toast('الصفحة ظهرت تحت');
+}
+
+/* ---------- CSS ---------- */
+function runCss(code) {
+  var demo = '<!DOCTYPE html><html lang="ar" dir="rtl"><head><meta charset="utf-8">' +
+    '<style>' + code + '<\/style><\/head><body>' +
+    '<h1>عنوان تجريبي</h1><p>دي فقرة كلام عشان تشوف شكل الخط واللون.</p>' +
+    '<div class="box">صندوق تجريبي (class="box")</div>' +
+    '<p><button>زر</button> <a href="#">رابط</a></p>' +
+    '<ul><li>أول عنصر</li><li>تاني عنصر</li></ul></body><\/html>';
+  showFrame(demo);
+  outHeadState('النتيجة: معاينة التنسيق', false);
+}
+
+/* ---------- JavaScript ---------- */
+function runJs(code) {
+  outClear();
+  outHeadState('النتيجة', false);
+  var boot = 'window.__mina=1;' +
+    'var S=function(o){o.__mina=1;parent.postMessage(JSON.stringify(o),"*");};' +
+    'var fmt=function(v){try{if(typeof v==="string")return v;if(v===undefined)return "undefined";if(v===null)return "null";if(typeof v==="object")return JSON.stringify(v);return String(v);}catch(e){return String(v);}};' +
+    'var mk=function(k){return function(){var a=[].slice.call(arguments).map(fmt).join(" ");S({t:k,v:a});};};' +
+    'console.log=mk("out");console.info=mk("out");console.warn=mk("warn");console.error=mk("bad");' +
+    'window.onerror=function(m,src,l,c,e){S({t:"err",line:l,msg:String(m)});return true;};' +
+    'window.addEventListener("unhandledrejection",function(ev){S({t:"err",line:0,msg:"Promise error: "+ev.reason});});';
+  var prefix = '<!DOCTYPE html><html><head><meta charset="utf-8"><style>body{background:#fff;color:#111;font-family:sans-serif;padding:8px}<\/style><\/head><body><script>\n' + boot + '\n<\/script>\n<script>\n';
+  var off = (prefix.match(/\n/g) || []).length;
+  var safe = String(code).replace(/<\/script/gi, '<\\/script');
+  var doc = prefix + safe + '\n<\/script><\/body><\/html>';
+
+  listenOnce(function (d) {
+    if (d.t === 'out') outLine(d.v, '');
+    else if (d.t === 'warn') outLine('⚠ ' + d.v, 'warn');
+    else if (d.t === 'bad') outLine('✕ ' + d.v, 'bad');
+    else if (d.t === 'err') {
+      var line = d.line ? Math.max(1, d.line - off) : 0;
+      outLine('✕ خطأ: ' + d.msg, 'bad');
+      if (line) markError(line, d.msg);
+    }
+  });
+  showFrame(doc);
+  setTimeout(function () { if (!running) outLine('خلص التشغيل.', 'dim'); }, 60);
+  running = false;
+  $('runBtn').disabled = false;
+  outHeadState('النتيجة', false);
+}
+
+/* ---------- Python (Skulpt) ---------- */
+function pyRead(x) {
+  if (Sk.builtinFiles === undefined || Sk.builtinFiles['files'][x] === undefined)
+    throw "File not found: '" + x + "'";
+  return Sk.builtinFiles['files'][x];
+}
+function runPython(code) {
+  outClear();
+  outHeadState('النتيجة: Python', true);
+  var buf = '';
+  Sk.configure({
+    output: function (t) { buf += t; outWrite(t); },
+    read: pyRead,
+    __future__: Sk.python3,
+    inputfun: function (p) { return prompt(p || 'اكتب حاجة:') || ''; },
+    inputfunTakesPrompt: true,
+    execLimit: 15000
+  });
+  var p = Sk.misceval.asyncToPromise(function () {
+    return Sk.importMainWithBody('<stdin>', false, code, true);
+  });
+  p.then(function () {
+    outLine('\n✓ خلص من غير أخطاء.', 'ok');
+    outHeadState('النتيجة: Python', false);
+  }, function (err) {
+    var line = 0;
+    try {
+      var tb = err.traceback || [];
+      for (var i = 0; i < tb.length; i++) if (tb[i].lineno) line = tb[i].lineno;
+    } catch (e) {}
+    var msg = err.toString().replace(/^.*?: /, function (m) { return m; });
+    outLine('\n✕ ' + msg, 'bad');
+    if (line) markError(line, firstLine(msg));
+    else if (!buf) outLine('مفيش نتيجة. شوف الكود تاني.', 'dim');
+    outHeadState('النتيجة: Python', false);
+  });
+}
+function firstLine(s) {
+  var a = String(s).split('\n');
+  for (var i = a.length - 1; i >= 0; i--) if (a[i].trim()) return a[i].trim();
+  return String(s).slice(0, 200);
+}
+
+/* ---------- Lua (Fengari) ---------- */
+function runLua(code) {
+  outClear();
+  outHeadState('النتيجة: Lua', false);
+  var lua = fengari.lua, lauxlib = fengari.lauxlib, lualib = fengari.lualib;
+  var tojs = fengari.to_jsstring, tolu = fengari.to_luastring;
+  var L = lauxlib.luaL_newstate();
+  lualib.luaL_openlibs(L);
+  lua.lua_pushjsfunction(L, function (L) {
+    outLine(tojs(lua.lua_tolstring(L, 1)));
+    return 0;
+  });
+  lua.lua_setglobal(L, tolu('__jsprint'));
+  var prelude = "local _o = __jsprint\nfunction print(...)\n  local n = select('#', ...)\n  local t = {}\n  for i = 1, n do t[i] = tostring((select(i, ...))) end\n  _o(table.concat(t, '\\t'))\nend\n";
+  if (lauxlib.luaL_loadstring(L, tolu(prelude)) === 0) lua.lua_pcall(L, 0, 0, 0);
+  var st = lauxlib.luaL_loadstring(L, tolu(code));
+  if (st !== lua.LUA_OK) {
+    var m = tojs(lua.lua_tostring(L, -1));
+    outLine('✕ ' + m, 'bad');
+    var ln = /:(\d+):/.exec(m); if (ln) markError(parseInt(ln[1], 10), firstLine(m));
+    return;
+  }
+  var r = lua.lua_pcall(L, 0, 0, 0);
+  if (r !== lua.LUA_OK) {
+    var e = tojs(lua.lua_tostring(L, -1));
+    outLine('✕ ' + e, 'bad');
+    var l2 = /:(\d+):/.exec(e); if (l2) markError(parseInt(l2[1], 10), firstLine(e));
+  } else {
+    outLine('✓ خلص من غير أخطاء.', 'ok');
+  }
+  lua.lua_close(L);
+  outHeadState('النتيجة: Lua', false);
+}
+
+/* ---------- SQL (SQLite) ---------- */
+var SQLDB = null;
+function b64u8(b64) {
+  var bin = atob(b64), n = bin.length, u = new Uint8Array(n);
+  for (var i = 0; i < n; i++) u[i] = bin.charCodeAt(i);
+  return u;
+}
+function splitStatements(code) {
+  var out = [], buf = '', line = 1, start = 1, q = null;
+  for (var i = 0; i < code.length; i++) {
+    var c = code[i];
+    if (q) { buf += c; if (c === q) q = null; if (c === '\n') line++; continue; }
+    if (c === "'" || c === '"' || c === '`') { q = c; buf += c; continue; }
+    if (c === ';') { out.push({ sql: buf, line: start }); buf = ''; if (c === '\n') line++; start = line; continue; }
+    if (c === '\n') { line++; }
+    buf += c;
+    if (buf.trim() === '') start = line;
+  }
+  if (buf.trim()) out.push({ sql: buf, line: start });
+  return out;
+}
+function fmtTable(cols, vals) {
+  var w = cols.map(function (c, i) {
+    var m = String(c).length;
+    vals.forEach(function (r) { var s = r[i] === null ? 'NULL' : String(r[i]); if (s.length > m) m = s.length; });
+    return Math.min(m, 40);
+  });
+  var pad = function (s, n) { s = String(s); return s + ' '.repeat(Math.max(0, n - s.length)); };
+  var head = cols.map(function (c, i) { return pad(c, w[i]); }).join(' | ');
+  var sep = w.map(function (n) { return '-'.repeat(n); }).join('-+-');
+  var lines = [head, sep];
+  vals.forEach(function (r) { lines.push(r.map(function (v, i) { return pad(v === null ? 'NULL' : v, w[i]); }).join(' | ')); });
+  return lines.join('\n');
+}
+function runSql(code) {
+  outClear();
+  outHeadState('النتيجة: SQLite', true);
+  var go = SQLDB ? Promise.resolve(SQLDB) : initSqlJs(window.__SQLWASM
+    ? { wasmBinary: b64u8(window.__SQLWASM) }
+    : { locateFile: function (f) { return 'https://cdn.jsdelivr.net/npm/sql.js@1.10.3/dist/' + f; } });
+  go.then(function (SQL) {
+    SQLDB = SQL;
+    var db = new SQL.Database();
+    var parts = splitStatements(code), rows = 0;
+    try {
+      parts.forEach(function (p) {
+        if (!p.sql.trim()) return;
+        var res = db.exec(p.sql);
+        res.forEach(function (r) {
+          outLine('', '');
+          outLine(fmtTable(r.columns, r.values), '');
+          outLine('(' + r.values.length + ' صف)', 'dim');
+          rows += r.values.length;
+        });
+        if (!res.length) outLine('✓ تم: ' + p.sql.trim().split('\n')[0].slice(0, 60), 'dim');
+      });
+      outLine('\n✓ الكود اتنفّذ صح. صفوف ظهرت: ' + rows, 'ok');
+    } catch (e) {
+      var m = String(e.message || e);
+      outLine('\n✕ ' + m, 'bad');
+      var ln = /line (\d+)/i.exec(m);
+      if (ln) markError(parseInt(ln[1], 10), m);
+      else {
+        var cur = null;
+        for (var i = 0; i < parts.length; i++) { if (parts[i].sql.trim()) cur = parts[i]; }
+        if (cur) markError(cur.line, m);
+      }
+    }
+    db.close();
+    outHeadState('النتيجة: SQLite', false);
+  }, function (e) {
+    outLine('✕ مش عارف أشغّل SQL: ' + e, 'bad');
+    outHeadState('النتيجة: SQLite', false);
+  });
+}
+
+/* ---------- JSON / XML / YAML ---------- */
+function posToLine(text, pos) {
+  return (text.slice(0, pos).match(/\n/g) || []).length + 1;
+}
+function jsonCheck(t) {
+  var i = 0;
+  function err(m) { var e = new Error(m); e.pos = i; throw e; }
+  function ws() { while (i < t.length && ' \t\r\n'.indexOf(t[i]) >= 0) i++; }
+  function str() {
+    if (t[i] !== '"') err('المفروض علامة تنصيص "');
+    i++;
+    while (i < t.length) {
+      var c = t[i];
+      if (c === '\\') { i += 2; continue; }
+      if (c === '"') { i++; return; }
+      if (c === '\n') err('نص مش مقفول');
+      i++;
+    }
+    err('نص مش مقفول');
+  }
+  function num() {
+    var s = i;
+    if (t[i] === '-') i++;
+    while (i < t.length && /[0-9]/.test(t[i])) i++;
+    if (t[i] === '.') { i++; while (i < t.length && /[0-9]/.test(t[i])) i++; }
+    if (s === i) err('رقم غلط');
+  }
+  function lit(w) { if (t.substr(i, w.length) !== w) err('مفروض ' + w); i += w.length; }
+  function val() {
+    ws();
+    if (i >= t.length) err('الكود خلص فجأة');
+    var c = t[i];
+    if (c === '{') {
+      i++; ws(); if (t[i] === '}') { i++; return; }
+      while (true) {
+        ws(); str(); ws();
+        if (t[i] !== ':') err('مفروض نقطتين : بعد الاسم');
+        i++; val(); ws();
+        if (t[i] === ',') { i++; continue; }
+        if (t[i] === '}') { i++; return; }
+        err('مفروض , أو } بعد القيمة');
+      }
+    } else if (c === '[') {
+      i++; ws(); if (t[i] === ']') { i++; return; }
+      while (true) {
+        val(); ws();
+        if (t[i] === ',') { i++; continue; }
+        if (t[i] === ']') { i++; return; }
+        err('مفروض , أو ] في القائمة');
+      }
+    } else if (c === '"') { str(); }
+    else if (c === 't') { lit('true'); }
+    else if (c === 'f') { lit('false'); }
+    else if (c === 'n') { lit('null'); }
+    else if (c === '-' || /[0-9]/.test(c)) { num(); }
+    else err('حاجة مش متوقعة: ' + c);
+  }
+  val(); ws();
+  if (i < t.length) err('زيادة بعد نهاية الكود');
+}
+function runJson(code) {
+  outClear();
+  try {
+    jsonCheck(code);
+    var o = JSON.parse(code);
+    outLine('✓ JSON سليم.', 'ok');
+    outLine('', '');
+    outLine(JSON.stringify(o, null, 2), '');
+  } catch (e) {
+    var m = String(e.message);
+    outLine('✕ ' + m, 'bad');
+    if (typeof e.pos === 'number') markError(posToLine(code, e.pos), m);
+  }
+  outHeadState('النتيجة: JSON', false);
+}
+function runXml(code) {
+  outClear();
+  var doc = new DOMParser().parseFromString(code, 'application/xml');
+  var pe = doc.getElementsByTagName('parsererror');
+  if (pe.length) {
+    var m = pe[0].textContent.replace(/\s+/g, ' ').slice(0, 300);
+    outLine('✕ ' + m, 'bad');
+    var l = /line[^0-9]*(\d+)/i.exec(m);
+    if (l) markError(parseInt(l[1], 10), m);
+  } else {
+    var root = doc.documentElement;
+    outLine('✓ XML سليم.', 'ok');
+    outLine('العنصر الأساسي: <' + root.nodeName + '>', '');
+    outLine('عدد العناصر: ' + doc.getElementsByTagName('*').length, 'dim');
+  }
+  outHeadState('النتيجة: XML', false);
+}
+function runYaml(code) {
+  outClear();
+  try {
+    var o = jsyaml.load(code);
+    outLine('✓ YAML سليم.', 'ok');
+    outLine('', '');
+    outLine(JSON.stringify(o, null, 2), '');
+  } catch (e) {
+    var m = String(e.message).split('\n')[0];
+    outLine('✕ ' + m, 'bad');
+    if (e.mark && typeof e.mark.line === 'number') markError(e.mark.line + 1, m);
+  }
+  outHeadState('النتيجة: YAML', false);
+}
+
+</script>
+<script>
+/* ===== مينا كود - الجزء 4: التشغيل الأونلاين + التجميع ===== */
+function b64enc(s) { return btoa(unescape(encodeURIComponent(s))); }
+function b64dec(s) {
+  if (!s) return '';
+  try { return decodeURIComponent(escape(atob(s))); } catch (e) { try { return atob(s); } catch (e2) { return s; } }
+}
+
+var ERR_RE = {
+  91: [/Main\.java:(\d+)/, /:(\d+):\s*error/],
+  105: [/<source>:(\d+):/, /prog\.(?:cpp|cc|cxx):(\d+)/, /:(\d+):\d+:\s*error/],
+  103: [/<source>:(\d+):/, /prog\.c:(\d+)/, /:(\d+):\d+:\s*(?:error|warning)/],
+  51: [/\.cs\((\d+),\d+\)/, /:(\d+):\d+:\s*error/],
+  107: [/\.go:(\d+):/, /prog\.go:(\d+)/],
+  98: [/on line (\d+)/i, /:(\d+)/],
+  72: [/\.rb:(\d+)/, /:(\d+):/],
+  108: [/-->[^:]*:(\d+):/, /:(\d+):\d+$/],
+  111: [/\.kt:(\d+):/, /:(\d+):\d+:/],
+  83: [/\.swift:(\d+):/, /:(\d+):\d+:/],
+  90: [/\.dart:(\d+):/, /:(\d+):\d+/],
+  99: [/line (\d+)/i],
+  66: [/near line (\d+)/i, /line (\d+)/i],
+  46: [/line (\d+)/i, /:(\d+):/],
+  45: [/prog\.asm:(\d+):/, /:(\d+):\s*error/],
+  112: [/\.scala:(\d+)/, /:(\d+):/],
+  101: [/\((\d+),\d+\)/, /:(\d+):\d+/],
+  113: [/line (\d+)/],
+  92: [/line (\d+)/]
+};
+function findErrLine(langId, text) {
+  var pats = ERR_RE[langId] || [];
+  for (var i = 0; i < pats.length; i++) {
+    var m = pats[i].exec(text || '');
+    if (m) return parseInt(m[1], 10);
+  }
+  var g = /line[^0-9]{0,3}(\d+)/i.exec(text || '');
+  if (g) return parseInt(g[1], 10);
+  return 0;
+}
+
+function runRemote(f, code) {
+  var L = LANG_BY_ID[f.lang];
+  outClear();
+  outHeadState('النتيجة: ' + L.name + ' (أونلاين)', true);
+  outLine('بيبعت الكود للسيرفر... استنى شوية.', 'dim');
+  var ctrl = new AbortController();
+  var to = setTimeout(function () { ctrl.abort(); }, 90000);
+  fetch(J0 + '/submissions?base64_encoded=true&wait=true', {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    signal: ctrl.signal,
+    body: JSON.stringify({ language_id: L.j0, source_code: b64enc(code), stdin: '' })
+  }).then(function (r) {
+    if (r.status === 429) throw new Error('429');
+    if (!r.ok) throw new Error('HTTP ' + r.status);
+    return r.json();
+  }).then(function (d) {
+    clearTimeout(to);
+    outClear();
+    var out = b64dec(d.stdout || '');
+    var err = b64dec(d.stderr || '');
+    var cmp = b64dec(d.compile_output || '');
+    var st = d.status || {};
+    if (cmp) outLine(cmp.replace(/\s+$/, ''), 'warn');
+    if (out) outWrite(out);
+    if (err) outLine(err.replace(/\s+$/, ''), 'bad');
+    if (!out && !err && !cmp && d.message) outLine(b64dec(d.message), 'dim');
+    var okRun = st.id === 3;
+    if (okRun) {
+      outLine('\n✓ خلص من غير أخطاء.', 'ok');
+    } else {
+      outLine('\n✕ ' + (st.description || 'مشكلة'), 'bad');
+      var line = findErrLine(L.j0, cmp + '\n' + err);
+      if (line) markError(line, (st.description || '').slice(0, 60));
+    }
+    outHeadState('النتيجة: ' + L.name, false);
+  }).catch(function (e) {
+    clearTimeout(to);
+    var m = String(e && e.message || e);
+    outClear();
+    if (m === '429') {
+      outLine('✕ السيرفر المجاني مشغول أو خلصت حصتك اليومية.', 'bad');
+      outLine('استنى شوية وجرب تاني، أو استخدم لغة بتشتغل من غير نت (Python / JS / Lua / SQL).', 'dim');
+    } else if (/abort/i.test(m)) {
+      outLine('✕ خد وقت طويل. جرب تاني.', 'bad');
+    } else {
+      outLine('✕ مفيش اتصال بالنت أو السيرفر وقع: ' + m, 'bad');
+      outLine('اللغات اللي من غير نت: HTML, CSS, JavaScript, Python, Lua, SQL, JSON, XML, YAML.', 'dim');
+    }
+    outHeadState('النتيجة: ' + L.name, false);
+  }).finally(function () {
+    running = false;
+    $('runBtn').disabled = false;
+  });
+}
+
+/* ---------- dispatch ---------- */
+function runCode() {
+  if (running) return;
+  clearErr();
+  var f = cur(); if (!f) return;
+  var code = cm.getValue();
+  var L = LANG_BY_ID[f.lang];
+  running = true;
+  $('runBtn').disabled = true;
+  try {
+    if (L.run === 'html') { runHtml(code); }
+    else if (L.run === 'css') { runCss(code); }
+    else if (L.run === 'js') { runJs(code); }
+    else if (L.run === 'python') { runPython(code); }
+    else if (L.run === 'lua') { runLua(code); }
+    else if (L.run === 'sql') { runSql(code); }
+    else if (L.run === 'json') { runJson(code); }
+    else if (L.run === 'xml') { runXml(code); }
+    else if (L.run === 'yaml') { runYaml(code); }
+    else if (L.run === 'remote') { runRemote(f, code); return; }
+    else { outLine('اللغة دي لسه مش مدعومة.', 'bad'); }
+  } catch (e) {
+    outLine('✕ حصل خطأ في التشغيل: ' + e, 'bad');
+  }
+  running = false;
+  $('runBtn').disabled = false;
+}
+
+/* ---------- boot ---------- */
+function boot() {
+  loadStore();
+  buildLangSelect();
+  var f = cur();
+  $('langSel').value = f.lang;
+
+  cm = CodeMirror.fromTextArea($('code'), {
+    lineNumbers: true,
+    mode: LANG_BY_ID[f.lang].mode,
+    indentUnit: 4,
+    tabSize: 4,
+    indentWithTabs: false,
+    lineWrapping: false,
+    direction: 'ltr',
+    autofocus: false,
+    extraKeys: {
+      'Ctrl-Enter': function () { runCode(); },
+      'Cmd-Enter': function () { runCode(); },
+      Tab: function (c) {
+        if (c.somethingSelected()) c.indentSelection('add');
+        else c.replaceSelection(' '.repeat(c.getOption('indentUnit')));
+      }
+    }
+  });
+  cm.setValue(f.code || '');
+
+  var saveTimer = null;
+  cm.on('change', function () {
+    var c = cur(); if (!c) return;
+    c.code = cm.getValue(); c.at = Date.now();
+    clearTimeout(saveTimer);
+    saveTimer = setTimeout(saveStore, 400);
+  });
+
+  $('langSel').onchange = changeLang;
+  $('runBtn').onclick = runCode;
+  $('newBtn').onclick = newFile;
+  $('filesBtn').onclick = openDrawer;
+  $('dlBtn').onclick = downloadCur;
+  $('closeDrawer').onclick = closeDrawer;
+  $('drawer').onclick = function (e) { if (e.target === $('drawer')) closeDrawer(); };
+  $('clearOut').onclick = function () { outClear(); outHeadState('النتيجة', false); };
+
+  var rz = null;
+  window.addEventListener('resize', function () {
+    clearTimeout(rz);
+    rz = setTimeout(function () { if (cm) cm.refresh(); }, 150);
+  });
+  window.addEventListener('orientationchange', function () {
+    setTimeout(function () { if (cm) cm.refresh(); }, 250);
+  });
+
+  outLine('اكتب كودك تحت، وبعدين اضغط ▶ تشغيل.', 'dim');
+  outLine('اللغات اللي مكتوب جنبها (نت) محتاجة انترنت. الباقي بيشتغل على الجهاز.', 'dim');
+
+  // size readout
+  var kb = 0;
+  try { kb = Math.round(JSON.stringify(files).length / 1024); } catch (e) {}
+  if ($('hintTxt')) $('hintTxt').textContent = 'ملفاتك محفوظة على الجهاز (' + files.length + ' ملف).';
+}
+document.addEventListener('DOMContentLoaded', boot);
+
+</script>
+</body>
+</html>
