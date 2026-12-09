@@ -95,7 +95,8 @@ button:disabled{opacity:.5}
 .tabs{display:flex;gap:6px}
 .tab{background:transparent;border:1px solid #3a3a44;color:#b9b0a0;padding:5px 10px;border-radius:8px;font-size:12.5px}
 .tab.on{background:#201d14;border-color:var(--gold);color:var(--gold2);font-weight:700}
-.bar{padding:6px 10px 2px;background:#101014}
+.bar{padding:6px 10px 2px;background:#101014;flex-wrap:wrap}
+.netnote{flex:1 0 100%;font-size:11px;color:#9a8a5a;line-height:1.5;padding:2px 2px 0;display:none}
 /* ---------- books ---------- */
 .booksTop{display:flex;align-items:center;gap:8px;padding:10px;border-bottom:1px solid #24242c;flex:0 0 auto}
 #bookSearch{flex:1 1 auto;min-width:0;background:#1b1b21;border:1px solid #3a3a44;border-radius:9px;padding:8px 10px;color:#f0e7d5;font-family:inherit;font-size:13px}
@@ -127,6 +128,7 @@ button:disabled{opacity:.5}
     <button id="newBtn">＋ جديد</button>
     <button id="dlBtn" title="تنزيل الملف">⬇</button>
     <button id="runBtn" class="gold">▶ تشغيل</button>
+    <div id="netNote" class="netnote"></div>
   </div>
   <div id="editorWrap" dir="ltr"><textarea id="code"></textarea></div>
   <div id="outWrap">
@@ -137,7 +139,7 @@ button:disabled{opacity:.5}
     </div>
     <div id="outPane" dir="ltr">
       <div id="outBody"></div>
-      <iframe id="frame"></iframe>
+      <iframe id="frame" sandbox="allow-scripts allow-forms"></iframe>
     </div>
   </div>
 </div>
@@ -151,7 +153,6 @@ button:disabled{opacity:.5}
   </div>
 </div>
 <div id="toast"></div>
-
 
 <script src="https://cdn.jsdelivr.net/npm/codemirror@5.65.16/lib/codemirror.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/codemirror@5.65.16/addon/mode/simple.js"></script>
@@ -422,6 +423,15 @@ function downloadCur() {
 function openDrawer() { renderList(); $('drawer').classList.add('on'); }
 function closeDrawer() { $('drawer').classList.remove('on'); }
 
+function updateNetNote() {
+  var n = $('netNote'); if (!n) return;
+  var L = LANG_BY_ID[$('langSel').value];
+  if (L && !L.off) {
+    n.style.display = 'block';
+    n.textContent = 'الكود بيتبعت لخدمة مجانية على النت عشان يشتغل.';
+  } else { n.style.display = 'none'; n.textContent = ''; }
+}
+
 function changeLang() {
   var f = cur(); var lang = $('langSel').value;
   var oldTpl = LANG_BY_ID[f.lang].tpl;
@@ -430,6 +440,7 @@ function changeLang() {
   if (isEmpty) { f.code = LANG_BY_ID[lang].tpl; cm.setValue(f.code); }
   cm.setOption('mode', LANG_BY_ID[lang].mode);
   f.at = Date.now(); saveStore(); renderList();
+  updateNetNote();
   clearErr(); outHeadState('النتيجة', false);
 }
 
@@ -452,10 +463,21 @@ var msgHandler = null;
 function listenOnce(fn) { msgHandler = fn; }
 
 window.addEventListener('message', function (ev) {
+  var fr = document.getElementById('frame');
+  if (!fr || ev.source !== fr.contentWindow) return;
   if (!msgHandler) return;
   var d = ev.data;
-  if (typeof d === 'string') { try { d = JSON.parse(d); } catch (e) { return; } }
-  if (d && d.__mina) msgHandler(d);
+  if (typeof d === 'string') {
+    if (d.length > 20000) return;
+    try { d = JSON.parse(d); } catch (e) { return; }
+  }
+  if (!d || d.__mina !== 1) return;
+  var t = d.t;
+  if (t !== 'out' && t !== 'warn' && t !== 'bad' && t !== 'err') return;
+  var v = (typeof d.v === 'string') ? d.v : String(d.v == null ? '' : d.v);
+  var msg = (typeof d.msg === 'string') ? d.msg : String(d.msg == null ? '' : d.msg);
+  var ln = (typeof d.line === 'number' && isFinite(d.line)) ? d.line : 0;
+  msgHandler({ t: t, v: v.slice(0, 4000), msg: msg.slice(0, 400), line: ln });
 });
 
 /* ---------- HTML ---------- */
@@ -901,6 +923,7 @@ function boot() {
   buildLangSelect();
   var f = cur();
   $('langSel').value = f.lang;
+  updateNetNote();
 
   cm = CodeMirror.fromTextArea($('code'), {
     lineNumbers: true,
