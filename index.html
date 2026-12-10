@@ -3,144 +3,256 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
-<meta name="theme-color" content="#0d0d10">
+<meta name="theme-color" content="#1e1e1e">
 <meta name="description" content="محرر ومشغّل أكواد بالعربي على الموبايل.">
 <title>مينا كود — اكتب وشغّل كودك</title>
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/codemirror@5.65.16/lib/codemirror.css">
-<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'><rect width='32' height='32' rx='7' fill='%230d0d10'/><text x='16' y='23' font-size='18' text-anchor='middle' fill='%23d9b451' font-family='monospace'>&lt;/&gt;</text></svg>">
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'><rect width='32' height='32' rx='6' fill='%231e1e1e'/><text x='16' y='23' font-size='17' text-anchor='middle' fill='%23d9b451' font-family='monospace'>&lt;/&gt;</text></svg>">
 <style>*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
 html,body{margin:0;padding:0;height:100%;overflow:hidden}
+:root{
+  --bg:#1e1e1e; --bg2:#252526; --bg3:#2d2d30; --bg4:#3c3c3c;
+  --line:#3c3c3c; --line2:#2b2b2b;
+  --fg:#cccccc; --fg2:#9d9d9d; --fg3:#858585;
+  --acc:#007acc; --acc2:#0e639c;
+  --gold:#d9b451; --gold2:#f0d183;
+  --red:#f48771; --green:#89d185; --warn:#d7ba7d;
+}
 body{
-  background:#0d0d10;color:#f0e7d5;
-  font-family:"Cairo","Noto Kufi Arabic","Segoe UI",system-ui,-apple-system,sans-serif;
-  direction:rtl;display:flex;flex-direction:column;
-  font-size:14px;
+  background:var(--bg);color:var(--fg);
+  font-family:"Segoe UI","Cairo","Noto Kufi Arabic",Tahoma,system-ui,-apple-system,sans-serif;
+  direction:rtl;display:flex;flex-direction:column;font-size:13px;
 }
-:root{--gold:#d9b451;--gold2:#f0d183;--panel:#16161a;--panel2:#1d1d22;--line:#2b2b33;--red:#ff5a5a;--green:#57d18b}
-/* ---------- top bar ---------- */
-header{
-  background:linear-gradient(180deg,#17171c,#101014);
-  border-bottom:1px solid #2a2a31;padding:6px 10px;flex:0 0 auto;
-  display:flex;flex-direction:column;gap:6px;
+.sp{flex:1}
+/* ---------- title bar ---------- */
+#titlebar{
+  flex:0 0 auto;height:34px;display:flex;align-items:center;gap:8px;padding:0 10px;
+  background:#3c3c3c;border-bottom:1px solid #2b2b2b;
 }
-.row{display:flex;align-items:center;gap:8px}
-.logo{font-weight:700;color:var(--gold2);font-size:15px;letter-spacing:.3px;white-space:nowrap}
-.logo span{color:#8a7a4a;font-weight:400;font-size:11px}
-select,button,input{font-family:inherit;font-size:13px}
+.tb-brand{display:flex;align-items:center;gap:7px;color:#e7e7e7;font-size:12.5px;white-space:nowrap}
+.tb-brand b{font-weight:600;letter-spacing:.2px}
+.tbdot{width:11px;height:11px;border-radius:2px;background:linear-gradient(135deg,#e2c063,#b8923a);display:inline-block}
+.tb-mid{flex:1;text-align:center;color:#9d9d9d;font-size:11.5px;overflow:hidden;white-space:nowrap;text-overflow:ellipsis}
+.iconbtn{background:transparent;border:0;color:#cccccc;font-size:15px;padding:3px 7px;border-radius:4px;line-height:1}
+.iconbtn:hover{background:#4b4b4b}
+/* ---------- tab strip ---------- */
+#tabstrip{flex:0 0 auto;display:flex;align-items:stretch;background:var(--bg2);min-height:33px}
+.tab{
+  display:flex;align-items:center;gap:6px;padding:0 12px;background:var(--bg);color:#ffffff;
+  font-size:12.5px;border-top:1px solid var(--acc);max-width:62vw;overflow:hidden;
+}
+.tab #tabName{display:inline-flex;direction:ltr;align-items:baseline;max-width:100%;overflow:hidden}
+.fnm{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;direction:ltr;unicode-bidi:isolate}
+.fext{direction:ltr;unicode-bidi:isolate;white-space:nowrap}
+.num{unicode-bidi:isolate;direction:ltr}
+.tdot{width:7px;height:7px;border-radius:50%;background:var(--gold);flex:0 0 auto}
+.tabbtn{
+  background:transparent;border:0;color:var(--fg2);font-size:12px;padding:0 12px;
+  font-family:inherit;cursor:pointer;
+}
+.tabbtn:hover{background:var(--bg3);color:#e7e7e7}
+.tabbtn.on{color:#e7e7e7}
+/* ---------- toolbar ---------- */
+.toolbar{
+  flex:0 0 auto;display:flex;align-items:center;gap:6px;flex-wrap:wrap;
+  padding:6px 8px;background:var(--bg);border-bottom:1px solid var(--line2);
+}
+select,button,input{font-family:inherit;font-size:12.5px}
 select{
-  background:#1b1b21;color:#f0e7d5;border:1px solid #3a3a44;border-radius:8px;
-  padding:6px 8px;flex:1 1 auto;min-width:0;max-width:100%;
+  background:var(--bg4);color:var(--fg);border:1px solid var(--bg4);border-radius:2px;
+  padding:5px 6px;flex:0 1 auto;min-width:104px;max-width:min(240px,46vw);
 }
+.tsp{flex:1 1 auto;min-width:0}
+select:focus{outline:1px solid var(--acc)}
 button{
-  background:#1b1b21;color:#f0e7d5;border:1px solid #3a3a44;border-radius:8px;
-  padding:7px 10px;cursor:pointer;white-space:nowrap;
+  background:#3a3d41;color:var(--fg);border:0;border-radius:2px;padding:5px 9px;
+  cursor:pointer;white-space:nowrap;
 }
-button:active{transform:scale(.97)}
-button.gold{background:linear-gradient(180deg,#e2c063,#c39d3d);color:#1a1408;border-color:#e8cd7d;font-weight:700}
-button.ghost{background:transparent}
+button:hover{background:#45494e}
+button:active{opacity:.85}
 button:disabled{opacity:.5}
-#runBtn{flex:0 0 auto;padding:8px 14px;font-size:14px}
-/* ---------- editor ---------- */
-#editorWrap{flex:1 1 auto;min-height:0;position:relative;background:#0f0f13}
-.CodeMirror{height:100%;font-family:"JetBrains Mono","Fira Code",Consolas,Menlo,monospace;font-size:13.5px;line-height:1.55;direction:ltr;text-align:left;background:#0f0f13;color:#e8e0cf}
-.CodeMirror-gutters{background:#141419;border-left:1px solid #24242c;border-right:none}
-.CodeMirror-linenumber{color:#5d5d6b}
-.CodeMirror-cursor{border-right:2px solid var(--gold);border-left:none}
-.cm-s-default .cm-keyword{color:#e08fc0}
-.cm-s-default .cm-string{color:#9ed67a}
-.cm-s-default .cm-number{color:#e6c07b}
-.cm-s-default .cm-comment{color:#6d7a6a;font-style:italic}
-.cm-s-default .cm-def{color:#7fc7ff}
-.cm-s-default .cm-variable-2{color:#e8e0cf}
-.cm-s-default .cm-tag{color:#e08fc0}
-.cm-s-default .cm-attribute{color:#e6c07b}
-.cm-s-default .cm-property{color:#7fc7ff}
-.cm-s-default .cm-operator{color:#c9c9d4}
-.cm-s-default .cm-builtin{color:#7fc7ff}
-.cm-s-default .cm-atom{color:#e6c07b}
-.cm-s-default .cm-meta{color:#9ed67a}
-.errline{background:rgba(255,90,90,.16) !important}
-.errgutter{color:var(--red);font-weight:700}
-/* ---------- output ---------- */
-#outWrap{flex:0 0 34%;min-height:110px;display:flex;flex-direction:column;border-top:2px solid var(--gold);background:#101014}
-#outHead{display:flex;align-items:center;gap:8px;padding:5px 10px;background:#15151a;border-bottom:1px solid #24242c;flex:0 0 auto}
-#outHead b{color:var(--gold2);font-size:12.5px;font-weight:700}
-#outHead .sp{flex:1}
-#outHead button{padding:4px 9px;font-size:12px;border-radius:7px}
-#outBody{flex:1 1 auto;overflow:auto;padding:8px 10px;font-family:"JetBrains Mono",Consolas,Menlo,monospace;font-size:13px;line-height:1.5;direction:ltr;text-align:left;white-space:pre-wrap;word-break:break-word}
-#outBody .lbl{direction:rtl;text-align:right;font-family:inherit}
-.ok{color:var(--green)}.bad{color:var(--red)}.dim{color:#8b8b98}.warn{color:#f0c060}
-#frame{width:100%;height:100%;border:0;background:#fff;display:none}
-/* ---------- files drawer ---------- */
-#drawer{position:fixed;inset:0;background:rgba(0,0,0,.65);display:none;z-index:50}
-#drawer.on{display:block}
-#sheet{position:absolute;inset-inline-end:0;top:0;bottom:0;width:min(340px,86vw);background:#14141a;border-inline-start:1px solid #2b2b33;display:flex;flex-direction:column}
-#sheet h3{margin:0;padding:12px 14px;font-size:14px;color:var(--gold2);border-bottom:1px solid #24242c;display:flex;align-items:center;gap:8px}
-#sheet h3 .sp{flex:1}
-#fileList{flex:1 1 auto;overflow:auto;padding:6px}
-.fitem{display:flex;align-items:center;gap:8px;padding:9px 10px;border-radius:9px;margin-bottom:5px;background:#1a1a20;border:1px solid #24242c}
-.fitem.act{border-color:var(--gold);background:#201d14}
-.fitem .nm{flex:1 1 auto;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-.fitem .lg{font-size:10px;color:#8a7a4a;background:#12121a;border:1px solid #2b2b33;border-radius:5px;padding:1px 5px}
-.fitem .del{color:#c98080;background:transparent;border:none;font-size:15px;padding:2px 4px}
-#sheetFoot{padding:10px;border-top:1px solid #24242c;display:flex;gap:8px}
-#toast{position:fixed;bottom:14px;left:50%;transform:translateX(-50%);background:#20201a;border:1px solid var(--gold);color:#f6ecd2;padding:8px 14px;border-radius:20px;font-size:12.5px;opacity:0;pointer-events:none;transition:opacity .25s;z-index:80;max-width:90vw;text-align:center}
-#toast.on{opacity:1}
-.busy{display:inline-block;width:11px;height:11px;border:2px solid #6b5b2a;border-top-color:var(--gold2);border-radius:50%;animation:sp .7s linear infinite;vertical-align:-1px}
-@keyframes sp{to{transform:rotate(360deg)}}
-.hint{color:#8b8b98;font-size:11.5px;padding:0 10px 4px;direction:rtl;text-align:right}
-/* ---------- views / tabs ---------- */
+.tbtn{color:#cccccc}
+button.gold{
+  background:linear-gradient(180deg,#e2c063,#c39d3d);color:#1a1408;font-weight:700;
+  padding:6px 14px;border-radius:4px;font-size:13px;
+}
+button.gold:hover{background:linear-gradient(180deg,#efd07a,#cda744)}
+button.ghost{background:transparent}
+#runBtn{flex:0 0 auto}
+.netnote{flex:1 0 100%;font-size:11px;color:#9a8a5a;line-height:1.5;padding:2px 2px 0;display:none}
+/* ---------- work area ---------- */
 .view{flex:1 1 auto;min-height:0;display:none;flex-direction:column}
 #editorView{display:flex}
-.tabs{display:flex;gap:6px}
-.tab{background:transparent;border:1px solid #3a3a44;color:#b9b0a0;padding:5px 10px;border-radius:8px;font-size:12.5px}
-.tab.on{background:#201d14;border-color:var(--gold);color:var(--gold2);font-weight:700}
-.bar{padding:6px 10px 2px;background:#101014;flex-wrap:wrap}
-.netnote{flex:1 0 100%;font-size:11px;color:#9a8a5a;line-height:1.5;padding:2px 2px 0;display:none}
-/* ---------- books ---------- */
-.booksTop{display:flex;align-items:center;gap:8px;padding:10px;border-bottom:1px solid #24242c;flex:0 0 auto}
-#bookSearch{flex:1 1 auto;min-width:0;background:#1b1b21;border:1px solid #3a3a44;border-radius:9px;padding:8px 10px;color:#f0e7d5;font-family:inherit;font-size:13px}
-.bcount{font-size:11.5px;color:#8a7a4a;white-space:nowrap}
-.booksList{flex:1 1 auto;overflow:auto;padding:10px 10px 30px}
-.bsec{color:var(--gold2);font-weight:700;font-size:13px;margin:14px 2px 8px;padding-bottom:5px;border-bottom:1px solid #2b2b33}
-.bsec:first-child{margin-top:2px}
-.bcard{background:linear-gradient(180deg,#1a1a20,#15151a);border:1px solid #2b2b33;border-radius:12px;padding:10px 12px;margin-bottom:8px}
-.bhead{display:flex;align-items:center;gap:8px}
-.bnum{background:#201d14;border:1px solid var(--gold);color:var(--gold2);border-radius:7px;font-size:11px;padding:1px 7px;font-weight:700;flex:0 0 auto}
-.btitle{font-weight:700;font-size:14px;color:#f6ecd2}
-.bmeta{color:#c9a94e;font-size:11.5px;margin-top:4px}
-.bcov{color:#b9b0a0;font-size:12.5px;line-height:1.6;margin-top:5px}
-.blink{display:inline-block;margin-top:8px;background:linear-gradient(180deg,#e2c063,#c39d3d);color:#1a1408;text-decoration:none;font-weight:700;font-size:12.5px;padding:6px 12px;border-radius:8px}
+#work{flex:1 1 auto;min-height:0;display:flex;flex-direction:row;background:var(--bg)}
+#editorWrap{flex:1 1 auto;min-width:0;min-height:0;position:relative;background:var(--bg)}
+#splitter{
+  flex:0 0 5px;background:var(--bg3);cursor:col-resize;position:relative;
+  touch-action:none;user-select:none;
+}
+#splitter i{position:absolute;inset:0;margin:auto;width:1px;height:24px;background:#5a5a5a;border-radius:1px}
+#splitter:hover,#splitter.drag{background:var(--acc)}
+#splitter:hover i,#splitter.drag i{background:#cfe8ff}
+/* ---------- editor ---------- */
+.CodeMirror{
+  height:100%;font-family:Consolas,"JetBrains Mono","Fira Code",Menlo,monospace;font-size:13px;
+  line-height:1.5;direction:ltr;text-align:left;background:var(--bg);color:#d4d4d4;
+}
+.CodeMirror-gutters{background:var(--bg);border:none}
+.CodeMirror-linenumber{color:var(--fg3);padding-right:8px}
+.CodeMirror-cursor{border-left:2px solid #aeafad;border-right:none}
+.CodeMirror-selected,.CodeMirror-focused .CodeMirror-selected{background:#264f78}
+.CodeMirror-activeline-background{background:#282828}
+.CodeMirror-matchingbracket{color:#fff !important;background:#3a3d41}
+.cm-s-default .cm-keyword{color:#569cd6}
+.cm-s-default .cm-string{color:#ce9178}
+.cm-s-default .cm-number{color:#b5cea8}
+.cm-s-default .cm-comment{color:#6a9955;font-style:italic}
+.cm-s-default .cm-def{color:#dcdcaa}
+.cm-s-default .cm-variable{color:#9cdcfe}
+.cm-s-default .cm-variable-2{color:#9cdcfe}
+.cm-s-default .cm-property{color:#9cdcfe}
+.cm-s-default .cm-tag{color:#569cd6}
+.cm-s-default .cm-attribute{color:#9cdcfe}
+.cm-s-default .cm-operator{color:#d4d4d4}
+.cm-s-default .cm-builtin{color:#4ec9b0}
+.cm-s-default .cm-atom{color:#569cd6}
+.cm-s-default .cm-meta{color:#c586c0}
+.cm-s-default .cm-qualifier{color:#4ec9b0}
+.cm-s-default .cm-bracket{color:#d4d4d4}
+.errline{background:rgba(244,135,113,.14) !important}
+.errgutter{color:var(--red);font-weight:700}
+/* ---------- output panel ---------- */
+#outWrap{
+  flex:0 0 var(--outsize,38%);min-width:140px;max-width:78%;min-height:0;
+  display:flex;flex-direction:column;background:var(--bg);
+  border-inline-start:1px solid var(--line);
+}
+#outHead{
+  flex:0 0 auto;display:flex;align-items:center;gap:8px;padding:4px 10px;min-height:30px;
+  background:var(--bg2);border-bottom:1px solid var(--line);
+}
+#outHead b{color:#e7e7e7;font-size:11.5px;font-weight:600;letter-spacing:.2px}
+#outHead button{background:transparent;color:var(--fg2);padding:2px 7px;font-size:11.5px;border-radius:2px}
+#outHead button:hover{background:var(--bg3);color:#e7e7e7}
+#outPane{flex:1 1 auto;min-height:0;display:flex;flex-direction:column;position:relative}
+#outBody{
+  flex:1 1 auto;overflow:auto;padding:8px 10px;background:var(--bg);color:#d4d4d4;
+  font-family:Consolas,"JetBrains Mono",Menlo,monospace;font-size:12.5px;line-height:1.55;
+  direction:ltr;text-align:left;white-space:pre-wrap;overflow-wrap:break-word;
+}
+.arl{
+  display:block;direction:rtl;text-align:right;unicode-bidi:isolate;
+  word-break:normal;overflow-wrap:break-word;
+  font-family:"Segoe UI","Cairo","Noto Kufi Arabic",Tahoma,system-ui,sans-serif;
+  font-size:12.5px;line-height:1.7;
+}
+#outBody .lbl{direction:rtl;text-align:right;font-family:inherit}
+.ok{color:var(--green)}.bad{color:var(--red)}.dim{color:var(--fg3)}.warn{color:var(--warn)}
+#frame{width:100%;height:100%;border:0;background:#fff;display:none}
+/* ---------- status bar ---------- */
+#statusbar{
+  flex:0 0 auto;height:24px;display:flex;align-items:center;gap:10px;padding:0 10px;
+  background:var(--acc);color:#ffffff;font-size:11.5px;
+}
+#statusbar .sb-l,#statusbar .sb-r{display:flex;align-items:center;gap:14px;white-space:nowrap}
+#statusbar #sbState.on{font-weight:600}
+/* ---------- files drawer ---------- */
+#drawer{position:fixed;inset:0;background:rgba(0,0,0,.6);display:none;z-index:50}
+#drawer.on{display:block}
+#sheet{
+  position:absolute;inset-inline-end:0;top:0;bottom:0;width:min(340px,86vw);
+  background:var(--bg2);border-inline-start:1px solid var(--line);display:flex;flex-direction:column;
+}
+#sheet h3{
+  margin:0;padding:11px 14px;font-size:13px;color:#e7e7e7;border-bottom:1px solid var(--line);
+  display:flex;align-items:center;gap:8px;font-weight:600;
+}
+#sheet h3 .sp{flex:1}
+#fileList{flex:1 1 auto;overflow:auto;padding:6px}
+.fitem{
+  display:flex;align-items:center;gap:8px;padding:8px 10px;border-radius:3px;margin-bottom:4px;
+  background:var(--bg3);border:1px solid transparent;
+}
+.fitem.act{border-color:var(--acc);background:#2a3d4d}
+.fitem .nm{flex:1 1 auto;min-width:0;display:inline-flex;direction:ltr;align-items:baseline;color:#e7e7e7;overflow:hidden}
+.fitem .lg{font-size:10px;color:#9a8a5a;background:#1a1a1a;border:1px solid var(--line);border-radius:3px;padding:1px 5px}
+.fitem .del{color:#c9a0a0;background:transparent;border:none;font-size:14px;padding:2px 4px}
+#sheetFoot{padding:10px;border-top:1px solid var(--line);display:flex;gap:8px}
+#toast{
+  position:fixed;bottom:34px;left:50%;transform:translateX(-50%);background:var(--bg2);
+  border:1px solid var(--acc);color:#e7e7e7;padding:8px 14px;border-radius:3px;font-size:12.5px;
+  opacity:0;pointer-events:none;transition:opacity .25s;z-index:80;max-width:90vw;text-align:center;
+}
+#toast.on{opacity:1}
+.busy{
+  display:inline-block;width:10px;height:10px;border:2px solid #5a5a5a;border-top-color:#e7e7e7;
+  border-radius:50%;animation:sp .7s linear infinite;vertical-align:-1px;
+}
+@keyframes sp{to{transform:rotate(360deg)}}
+.hint{color:var(--fg2);font-size:11.5px;padding:0 10px 4px;direction:rtl;text-align:right}
+/* ---------- phones: stacked split he can drag ---------- */
+@media (max-width:820px){
+  #work{flex-direction:column}
+  #outWrap{
+    flex:0 0 var(--outsize,42%);min-width:0;max-width:100%;max-height:72%;
+    border-inline-start:none;border-top:1px solid var(--line);
+  }
+  #splitter{flex:0 0 12px;cursor:row-resize}
+  #splitter i{width:34px;height:2px}
+  .tb-mid{display:none}
+  #titlebar{height:32px}
+  .toolbar{padding:5px 6px;gap:5px}
+  .toolbar button{padding:5px 8px;font-size:12px}
+  button.gold{padding:6px 11px}
+  select{max-width:40vw;min-width:92px}
+  .tab{max-width:55vw}
+}
 </style>
 </head>
 <body>
-<header>
-  <div class="row">
-    <div class="logo">مينا كود <span>· اكتب وشغّل كودك</span></div>
-    <div style="flex:1"></div>
-    <button id="filesBtn">📁 ملفاتي</button>
-  </div>
-</header>
+
+<div id="titlebar">
+  <div class="tb-brand"><span class="tbdot"></span><b>مينا كود</b></div>
+  <div class="tb-mid">اكتب وشغّل كودك</div>
+  <button id="filesBtn" class="iconbtn" title="ملفاتي" aria-label="ملفاتي">🗂</button>
+</div>
 
 <div id="editorView" class="view">
-  <div class="row bar">
+  <div id="tabstrip">
+    <div class="tab on"><span class="tdot"></span><span id="tabName">ملف 1.py</span></div>
+    <div class="sp"></div>
+    <button id="outToggle" class="tabbtn on" title="إظهار أو إخفاء النتيجة">النتيجة</button>
+  </div>
+
+  <div class="toolbar">
     <select id="langSel" aria-label="اللغة"></select>
-    <button id="newBtn">＋ جديد</button>
-    <button id="dlBtn" title="تنزيل الملف">⬇</button>
+    <button id="newBtn" class="tbtn">＋ جديد</button>
+    <button id="dlBtn" class="tbtn" title="تنزيل الملف">⬇</button>
+    <div class="tsp"></div>
     <button id="runBtn" class="gold">▶ تشغيل</button>
     <div id="netNote" class="netnote"></div>
   </div>
-  <div id="editorWrap" dir="ltr"><textarea id="code"></textarea></div>
-  <div id="outWrap">
-    <div id="outHead">
-      <b id="outTitle">النتيجة</b>
-      <span class="sp"></span>
-      <button id="clearOut">مسح</button>
+
+  <div id="work">
+    <div id="editorWrap" dir="ltr"><textarea id="code"></textarea></div>
+    <div id="splitter" title="اسحب لتغيير الحجم"><i></i></div>
+    <div id="outWrap">
+      <div id="outHead">
+        <b id="outTitle">النتيجة</b>
+        <span class="sp"></span>
+        <button id="clearOut">مسح</button>
+      </div>
+      <div id="outPane" dir="ltr">
+        <div id="outBody"></div>
+        <iframe id="frame" sandbox="allow-scripts allow-forms"></iframe>
+      </div>
     </div>
-    <div id="outPane" dir="ltr">
-      <div id="outBody"></div>
-      <iframe id="frame" sandbox="allow-scripts allow-forms"></iframe>
-    </div>
+  </div>
+
+  <div id="statusbar">
+    <div class="sb-l"><span id="sbLang">Python</span><span id="sbPos">Ln 1, Col 1</span></div>
+    <div class="sp"></div>
+    <div class="sb-r"><span id="sbState">جاهز</span></div>
   </div>
 </div>
 
@@ -183,7 +295,7 @@ button:disabled{opacity:.5}
 <script>
 if (typeof CodeMirror === 'undefined') {
   window.CodeMirror = { fromTextArea: function (ta) {
-    ta.style.cssText = 'display:block;width:100%;height:100%;background:#0f0f13;color:#e8e0cf;font:13.5px/1.55 monospace;border:0;padding:10px;outline:none;resize:none';
+    ta.style.cssText = 'display:block;width:100%;height:100%;background:#1e1e1e;color:#d4d4d4;font:13px/1.5 Consolas,monospace;border:0;padding:10px;outline:none;resize:none';
     var g = function () { return ta.value.split('\n'); };
     return {
       setValue: function (v) { ta.value = v; },
@@ -288,6 +400,15 @@ function saveStore() {
     localStorage.setItem(LS_CUR, curId);
   } catch (e) { toast('مساحة التخزين اتملّت'); }
 }
+function esc(s) {
+  return String(s).replace(/[&<>"]/g, function (c) {
+    return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c];
+  });
+}
+function fileLabel(name, ext) {
+  var n = esc(name).replace(/([0-9]+)/g, '<span class="num">$1</span>');
+  return '<span class="fnm">' + n + '</span><span class="fext">.' + esc(ext) + '</span>';
+}
 function uid() { return 'f' + Date.now().toString(36) + Math.random().toString(36).slice(2, 6); }
 function byId(id) { for (var i = 0; i < files.length; i++) if (files[i].id === id) return files[i]; return null; }
 function cur() { return byId(curId); }
@@ -303,15 +424,11 @@ function outClear() {
 }
 function outWrite(text, cls) {
   var b = $('outBody'); b.style.display = 'block'; $('frame').style.display = 'none';
-  var s = document.createElement('span');
+  var ar = /[\u0600-\u06FF]/.test(text);
+  var s = document.createElement(ar ? 'div' : 'span');
   if (cls) s.className = cls;
+  if (ar) { s.className = (s.className ? s.className + ' ' : '') + 'arl'; s.setAttribute('dir', 'rtl'); }
   s.textContent = text;
-  if (/^[⚠✓]/.test(text)) {
-    s.setAttribute('dir', 'rtl');
-    s.style.textAlign = 'right';
-    s.style.fontFamily = 'inherit';
-    s.style.display = 'block';
-  }
   b.appendChild(s);
   b.scrollTop = b.scrollHeight;
 }
@@ -356,7 +473,7 @@ function renderList() {
     var d = document.createElement('div');
     d.className = 'fitem' + (f.id === curId ? ' act' : '');
     var nm = document.createElement('div');
-    nm.className = 'nm'; nm.textContent = f.name + '.' + LANG_BY_ID[f.lang].ext;
+    nm.className = 'nm'; nm.innerHTML = fileLabel(f.name, LANG_BY_ID[f.lang].ext);
     var lg = document.createElement('span');
     lg.className = 'lg'; lg.textContent = LANG_BY_ID[f.lang].name;
     var ren = document.createElement('button');
@@ -484,7 +601,7 @@ window.addEventListener('message', function (ev) {
 function runHtml(code) {
   showFrame(code);
   outHeadState('النتيجة: معاينة الصفحة', false);
-  toast('الصفحة ظهرت تحت');
+  toast('الصفحة ظهرت في خانة النتيجة');
 }
 
 /* ---------- CSS ---------- */
@@ -971,7 +1088,7 @@ function boot() {
     setTimeout(function () { if (cm) cm.refresh(); }, 250);
   });
 
-  outLine('اكتب كودك تحت، وبعدين اضغط ▶ تشغيل.', 'dim');
+  outLine('اكتب كودك، وبعدين اضغط ▶ تشغيل. النتيجة بتظهر في البانل اللي جنب الكود.', 'dim');
   outLine('اللغات اللي مكتوب جنبها (نت) محتاجة انترنت. الباقي بيشتغل على الجهاز.', 'dim');
 
   // size readout
@@ -980,6 +1097,125 @@ function boot() {
   if ($('hintTxt')) $('hintTxt').textContent = 'ملفاتك محفوظة على الجهاز (' + files.length + ' ملف).';
 }
 document.addEventListener('DOMContentLoaded', boot);
+
+</script>
+<script>
+/* ===== مينا كود - الجزء 6: شكل VS Code (تاب، شريط الحالة، تقسيم الشاشة) ===== */
+(function () {
+  function $(id) { return document.getElementById(id); }
+  function narrow() { return window.matchMedia('(max-width:820px)').matches; }
+  var LS_SPLIT = 'minacode.split.v1';
+
+  function initChrome() {
+    var work = $('work'), outWrap = $('outWrap'), split = $('splitter'), toggle = $('outToggle');
+    if (!work || !outWrap || !split) return;
+
+    function applyPx(px) {
+      outWrap.style.flex = '0 0 ' + px + 'px';
+      if (cm) cm.refresh();
+    }
+    function clampPx(px) {
+      var total = narrow() ? work.clientHeight : work.clientWidth;
+      var min = narrow() ? 84 : 140;
+      var max = Math.max(min + 40, Math.round(total * 0.8));
+      return Math.max(min, Math.min(max, Math.round(px)));
+    }
+    function savePx() {
+      try { localStorage.setItem(LS_SPLIT, String(outWrap.getBoundingClientRect()[narrow() ? 'height' : 'width'] | 0)); } catch (e) {}
+    }
+    try {
+      var saved = parseInt(localStorage.getItem(LS_SPLIT) || '', 10);
+      if (saved > 0) setTimeout(function () { applyPx(clampPx(saved)); }, 60);
+    } catch (e) {}
+
+    /* ---- drag the divider ---- */
+    var dragging = false, startC = 0, startSize = 0;
+    split.addEventListener('pointerdown', function (e) {
+      dragging = true; split.classList.add('drag');
+      startC = narrow() ? e.clientY : e.clientX;
+      var r = outWrap.getBoundingClientRect();
+      startSize = narrow() ? r.height : r.width;
+      try { split.setPointerCapture(e.pointerId); } catch (_) {}
+      e.preventDefault();
+    });
+    split.addEventListener('pointermove', function (e) {
+      if (!dragging) return;
+      var c = narrow() ? e.clientY : e.clientX;
+      applyPx(clampPx(startSize + (startC - c)));
+      e.preventDefault();
+    });
+    function endDrag() {
+      if (!dragging) return;
+      dragging = false; split.classList.remove('drag'); savePx();
+      if (cm) cm.refresh();
+    }
+    split.addEventListener('pointerup', endDrag);
+    split.addEventListener('pointercancel', endDrag);
+    split.addEventListener('lostpointercapture', endDrag);
+    split.addEventListener('dblclick', function () {
+      outWrap.style.flex = '';
+      try { localStorage.removeItem(LS_SPLIT); } catch (e) {}
+      if (cm) cm.refresh();
+    });
+
+    /* ---- show / hide the output panel ---- */
+    var shown = true;
+    function setOut(v) {
+      shown = v;
+      outWrap.style.display = v ? 'flex' : 'none';
+      split.style.display = v ? 'block' : 'none';
+      if (toggle) toggle.classList.toggle('on', v);
+      if (v && cm) setTimeout(function () { cm.refresh(); }, 60);
+    }
+    if (toggle) toggle.onclick = function () { setOut(!shown); };
+    setOut(true);
+    var rb = $('runBtn');
+    if (rb) rb.addEventListener('click', function () { if (!shown) setOut(true); });
+
+    /* ---- tab name + status bar ---- */
+    function syncChrome() {
+      try {
+        var f = cur(); if (!f) return;
+        var L = LANG_BY_ID[f.lang] || {};
+        var nm = $('tabName');
+        if (nm) {
+          var t = f.name + '.' + (L.ext || 'txt');
+          if (nm._lbl !== t) { nm._lbl = t; nm.innerHTML = fileLabel(f.name, L.ext || 'txt'); }
+        }
+        var sl = $('sbLang');
+        if (sl && L.name) { if (sl.textContent !== L.name) sl.textContent = L.name; }
+      } catch (e) {}
+    }
+    window.syncChrome = syncChrome;
+    syncChrome();
+    setInterval(syncChrome, 700);
+    if (typeof renderList === 'function') {
+      var _rl = renderList;
+      renderList = function () { var r = _rl.apply(this, arguments); syncChrome(); return r; };
+    }
+
+    setInterval(function () {
+      var el = $('sbState'); if (!el) return;
+      var txt = running ? 'بيشتغل…' : 'جاهز';
+      if (el.textContent !== txt) { el.textContent = txt; el.className = running ? 'on' : ''; }
+    }, 350);
+
+    if (cm) {
+      cm.on('cursorActivity', function () {
+        var p = cm.getCursor(), el = $('sbPos');
+        if (el) el.textContent = 'Ln ' + (p.line + 1) + ', Col ' + (p.ch + 1);
+      });
+    }
+
+    window.addEventListener('resize', function () {
+      var px = outWrap.style.flex ? parseInt(outWrap.style.flex.replace(/[^0-9]/g, ''), 10) : 0;
+      if (px) applyPx(clampPx(px));
+      if (cm) cm.refresh();
+    });
+  }
+
+  document.addEventListener('DOMContentLoaded', function () { setTimeout(initChrome, 0); });
+})();
 
 </script>
 </body>
